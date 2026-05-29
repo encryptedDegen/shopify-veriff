@@ -1,0 +1,15 @@
+{
+  "name": "checkout-validation",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"console.error('Checkout validation function has no configured TypeScript-to-WASM compiler yet. Add a real Shopify Function build toolchain before deploy.'); process.exit(1)\""
+  },
+  "dependencies": {
+    "@shopify/shopify_function": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

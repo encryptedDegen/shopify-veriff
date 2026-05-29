@@ -1,0 +1,13 @@
+api_version = "2025-01"
+
+[[extensions]]
+name = "Veriff KYC admin block"
+handle = "veriff-kyc-admin-block"
+type = "ui_extension"
+
+[[extensions.targeting]]
+module = "./src/OrderKycBlock.tsx"
+target = "admin.order-details.block.render"
+
+[extensions.capabilities]
+api_access = true

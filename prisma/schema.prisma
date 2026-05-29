@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum KycStatus {
+  unverified
+  pending
+  verified
+  failed
+  expired
+}
+
+enum KycCaseReason {
+  first_counted_order
+  manual_override
+  webhook_update
+  expiration_job
+}
+
+model Shop {
+  id            String    @id @default(cuid())
+  shop          String    @unique
+  accessToken   String?
+  scope         String?
+  installedAt   DateTime  @default(now())
+  uninstalledAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  kycCases      KycCase[]
+  veriffEvents  VeriffEvent[]
+}
+
+model KycCase {
+  id               String        @id @default(cuid())
+  shopId           String
+  shop             Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customerId       String
+  orderId          String?
+  orderName        String?
+  status           KycStatus     @default(unverified)
+  reason           KycCaseReason @default(first_counted_order)
+  veriffSessionId  String?       @unique
+  veriffPersonId   String?
+  verificationUrl  String?
+  deadlineAt       DateTime?
+  verifiedAt       DateTime?
+  failedAt         DateTime?
+  expiredAt        DateTime?
+  fulfillmentAllowed Boolean     @default(false)
+  manualOverride   Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  events           VeriffEvent[]
+
+  @@unique([shopId, customerId, orderId])
+  @@index([shopId, customerId])
+  @@index([shopId, status])
+  @@index([deadlineAt])
+}
+
+model VeriffEvent {
+  id              String    @id @default(cuid())
+  shopId          String
+  shop            Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  kycCaseId       String?
+  kycCase         KycCase?  @relation(fields: [kycCaseId], references: [id], onDelete: SetNull)
+  eventId         String?   @unique
+  sessionId       String
+  action          String
+  decisionStatus  String?
+  payload         Json
+  signatureValid  Boolean   @default(false)
+  receivedAt      DateTime  @default(now())
+
+  @@index([shopId, sessionId])
+}
+
+model IdentityMatch {
+  id             String    @id @default(cuid())
+  shopId         String
+  veriffPersonId String
+  customerId     String
+  firstCaseId    String?
+  firstMatchedAt DateTime  @default(now())
+  lastMatchedAt  DateTime  @updatedAt
+
+  @@unique([shopId, veriffPersonId])
+  @@unique([shopId, customerId])
+  @@index([shopId])
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+
+  @@index([shop])
+}

@@ -1,0 +1,12 @@
+name = "Veriff KYC checkout validation"
+type = "function"
+api_version = "2025-01"
+
+[build]
+command = "npm run build"
+path = "dist/function.wasm"
+
+[[targeting]]
+target = "purchase.validation.run"
+input_query = "src/input.graphql"
+export = "run"

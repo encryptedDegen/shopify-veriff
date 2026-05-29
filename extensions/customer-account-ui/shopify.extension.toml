@@ -1,0 +1,14 @@
+api_version = "2025-01"
+
+[[extensions]]
+name = "Veriff KYC customer flow"
+handle = "veriff-kyc-customer-flow"
+type = "ui_extension"
+
+[[extensions.targeting]]
+module = "./src/VerificationBlock.tsx"
+target = "customer-account.order-status.block.render"
+
+[extensions.capabilities]
+api_access = true
+network_access = true

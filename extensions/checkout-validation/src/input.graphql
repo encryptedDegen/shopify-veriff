@@ -1,0 +1,12 @@
+query Input {
+  cart {
+    buyerIdentity {
+      customer {
+        id
+        status: metafield(namespace: "kyc", key: "status") { value }
+        hasCountedOrder: metafield(namespace: "kyc", key: "has_counted_order") { value }
+        firstOrderId: metafield(namespace: "kyc", key: "first_order_id") { value }
+      }
+    }
+  }
+}
